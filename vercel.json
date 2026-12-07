@@ -3,10 +3,11 @@
   "installCommand": "npm install --prefix backend && npm install --prefix frontend",
   "builds": [
     {
-      "src": "frontend/package.json",
+      "src": "package.json",
       "use": "@vercel/static-build",
       "config": {
-        "distDir": "dist"
+        "buildCommand": "npm run build --prefix frontend",
+        "distDir": "frontend/dist"
       }
     },
     {
