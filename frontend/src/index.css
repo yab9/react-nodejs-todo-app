@@ -247,7 +247,7 @@ form button:hover {
 
 .todo-created-at {
   font-size: 0.85rem;
-  color: var(field);
+  color: var(--c-text-muted);
   margin-top: 0.5rem;
 }
 

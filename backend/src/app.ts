@@ -64,7 +64,4 @@ app.use((req: Request, res: Response) => {
   });
 });
 
-// Webサーバーを起動し、指定したポートへのリクエストを待機する
-app.listen(port, () => {
-  console.log(`Webサーバーが起動しました。`);
-});
+export default app;
