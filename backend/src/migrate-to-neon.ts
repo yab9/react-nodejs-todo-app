@@ -22,11 +22,11 @@ interface SourceTodo extends RowDataPacket {
 }
 
 async function migrate() {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   const databaseName = process.env.DB_NAME;
 
   if (!databaseUrl) {
-    throw new Error("Neon接続用のDATABASE_URLが設定されていません。");
+    throw new Error("Neon接続用のDATABASE_URLまたはPOSTGRES_URLが設定されていません。");
   }
 
   if (!databaseName) {
