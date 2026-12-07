@@ -247,8 +247,20 @@ form button:hover {
 
 .todo-created-at {
   font-size: 0.85rem;
+  color: var(field);
+  margin-top: 0.5rem;
+}
+
+.todo-updated-at {
+  font-size: 0.85rem;
   color: var(--c-text-muted);
   margin-top: 0.5rem;
+}
+
+.todo-dates {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
 .todo-edit-form-wrapper {
