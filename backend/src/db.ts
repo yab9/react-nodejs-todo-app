@@ -1,23 +1,16 @@
-import mysql from "mysql2/promise";
+import { Pool } from "pg";
 import dotenv from "dotenv";
-
-// 型をインポートする
-import type { RowDataPacket, ResultSetHeader } from "mysql2/promise";
 
 // .envファイルを読み込む
 dotenv.config();
 
-// DB接続設定
-const dbConfig = {
-  host: process.env.DB_HOST || "localhost",
-  port: Number(process.env.DB_PORT) || 3306,  // Macの場合は8889
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || ""
-};
+const connectionString = process.env.DATABASE_URL;
 
-// DB接続プールを作成する
-const pool = mysql.createPool(dbConfig);
+if (!connectionString) {
+  throw new Error("環境変数DATABASE_URLが設定されていません。");
+}
+
+const pool = new Pool({ connectionString, max: 1 });
 
 // DB接続プールを破棄する関数
 export async function closePool() {
@@ -30,10 +23,10 @@ export async function closePool() {
 }
 
 // SQL文を実行する関数（SELECT）
-export async function query<T = any>(sql: string, params: any[] = []) {
+export async function query<T = unknown>(sql: string, params: any[] = []) {
   try {
-    const [rows] = await pool.execute<RowDataPacket[]>(sql, params);
-    return rows as T[];
+    const result = await pool.query(sql, params);
+    return result.rows as T[];
   } catch (err) {
     console.error("SQLの実行中にエラーが発生しました：", err);
     throw err;
@@ -43,8 +36,8 @@ export async function query<T = any>(sql: string, params: any[] = []) {
 // SQL文を実行する関数（INSERT、UPDATE、DELETE）
 export async function exec(sql: string, params: any[] = []) {
   try {
-    const [result] = await pool.execute<ResultSetHeader>(sql, params);
-    return result;
+    const result = await pool.query(sql, params);
+    return result.rowCount ?? 0;
   } catch (err) {
     console.error("SQLの実行中にエラーが発生しました：", err);
     throw err;

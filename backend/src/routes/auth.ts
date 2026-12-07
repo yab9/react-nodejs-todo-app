@@ -31,7 +31,7 @@ router.post('/register', async (req: Request, res: Response) => {
   }
 
   try {
-    const checkSql = 'SELECT * FROM users WHERE email = ?;';
+    const checkSql = 'SELECT * FROM users WHERE email = $1;';
     const checkParams = [email];
     const existingUsers = await query<User>(checkSql, checkParams);
 
@@ -44,7 +44,7 @@ router.post('/register', async (req: Request, res: Response) => {
     // パスワードをハッシュ化する
     const hashed = await bcrypt.hash(password, 10);
 
-    const insertSql = 'INSERT INTO users (email, password) VALUES (?, ?);';
+    const insertSql = 'INSERT INTO users (email, password) VALUES ($1, $2);';
     const insertParams = [email, hashed];
 
     // ユーザーをデータベースに登録する
@@ -61,7 +61,7 @@ router.post('/login', async (req: Request, res: Response) => {
   const { email, password }: { email: string, password: string } = req.body;
 
   try {
-    const sql = 'SELECT * FROM users WHERE email = ?;';
+    const sql = 'SELECT * FROM users WHERE email = $1;';
     const params = [email];
     const rows = await query<User>(sql, params);
     const user = rows[0];

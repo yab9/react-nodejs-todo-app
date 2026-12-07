@@ -25,7 +25,7 @@ function handleServerError(res: Response, err: unknown, message: string = 'サ�
 // ToDoの全データを返すルート
 router.get('/', async (req: Request, res: Response) => {
   try {
-    const sql = 'SELECT id, title, completed, created_at AS createdAt,updated_at AS updatedAt FROM todos WHERE user_id = ? ORDER BY createdAt DESC';
+    const sql = 'SELECT id, title, completed, created_at AS "createdAt", updated_at AS "updatedAt" FROM todos WHERE user_id = $1 ORDER BY created_at DESC';
     const params = [(req as any).user.id];
     const rows = await query<Todo>(sql, params);
 
@@ -50,7 +50,7 @@ router.post('/', async (req: Request, res: Response) => {
   }
 
   try {
-    const sql = 'INSERT INTO todos (title, completed, created_at, user_id) VALUES (?, ?, ?, ?)';
+    const sql = 'INSERT INTO todos (title, completed, created_at, user_id) VALUES ($1, $2, $3, $4)';
     const params = [title, false, new Date(), (req as any).user.id];
 
     await exec(sql, params);
@@ -76,11 +76,11 @@ router.put('/:id', async (req: Request, res: Response) => {
   }
 
   try {
-    const sql = 'UPDATE todos SET title = ?, completed = ? WHERE id = ? AND user_id  = ?';
+    const sql = 'UPDATE todos SET title = $1, completed = $2 WHERE id = $3 AND user_id = $4';
     const params = [title, completed, req.params.id, (req as any).user.id];
     const result = await exec(sql, params);
 
-    if (result.affectedRows === 0) {
+    if (result === 0) {
       res.status(404).json({ error: '指定されたToDoが見つかりません。' });
       return;
     }
@@ -94,11 +94,11 @@ router.put('/:id', async (req: Request, res: Response) => {
 // ToDoを削除するルート
 router.delete('/:id', async (req: Request, res: Response) => {
   try {
-    const sql = 'DELETE FROM todos WHERE id = ? AND user_id  = ?';
+    const sql = 'DELETE FROM todos WHERE id = $1 AND user_id = $2';
     const params = [req.params.id, (req as any).user.id];
     const result = await exec(sql, params);
 
-    if (result.affectedRows === 0) {
+    if (result === 0) {
       res.status(404).json({ error: '指定されたToDoが見つかりません。' });
       return;
     }
